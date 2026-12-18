@@ -1,9 +1,0 @@
-name: market-scout
-version: 0.1.0
-engine: "^2.0"
-description: >-
-  Prediction market scout: discover Polymarket markets from plain language,
-  explain odds, and simulate Yes/No positions before the user signs.
-permissions:
-  http:
-    - gamma-api.polymarket.com

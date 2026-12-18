@@ -90,8 +90,14 @@ export async function searchMarkets(query: string, limit = 5): Promise<Market[]>
     markets = data.map(toMarket).filter((m: Market | null): m is Market => m !== null);
   }
 
+  const queryWords = (clean || query).toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  const relevant = queryWords.length
+    ? markets.filter((m) => queryWords.some((w) => m.question.toLowerCase().includes(w)))
+    : markets;
+  const pool = relevant.length >= 3 ? relevant : markets;
+
   const seen = new Set<string>();
-  return markets
+  return pool
     .filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)))
     .sort((a, b) => relevanceScore(b, clean || query) - relevanceScore(a, clean || query))
     .slice(0, limit);

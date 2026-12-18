@@ -1,0 +1,4 @@
+name: market-scout
+publisher: HushLuxe
+packages:
+  - packages/market-scout

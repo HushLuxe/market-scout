@@ -33,6 +33,9 @@ export default function MarketCard({ market, onPrepare }: Props) {
         ))}
       </div>
 
+      <div className="prob-bar" aria-hidden="true">
+        <div className="prob-yes" style={{ width: `${market.prices[0] * 100}%` }} />
+      </div>
       <div className="meta-row">
         <span>Vol {fmtCompact(market.volume)}</span>
         <span>24h {fmtCompact(market.volume24hr)}</span>

@@ -62,6 +62,9 @@ function relevanceScore(market: Market, query: string): number {
 export async function searchMarkets(query: string, limit = 5): Promise<Market[]> {
   const clean = query
     .replace(/show( me)?|active markets?|markets? about|what does the market think( about)?|find|search( for)?/gi, "")
+    .split(/\s+/)
+    .filter((w) => !["about", "the", "a", "an", "on", "for", "me"].includes(w.toLowerCase()))
+    .join(" ")
     .trim();
 
   let markets: Market[] = [];
@@ -96,7 +99,7 @@ export async function searchMarkets(query: string, limit = 5): Promise<Market[]>
   const relevant = queryWords.length
     ? markets.filter((m) => queryWords.some((w) => new RegExp(`\\b${w}\\b`).test(m.question.toLowerCase())))
     : markets;
-  const pool = relevant.length >= 3 ? relevant : markets;
+  const pool = relevant.length > 0 ? relevant : markets;
 
   const seen = new Set<string>();
   return pool

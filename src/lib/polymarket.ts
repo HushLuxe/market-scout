@@ -50,7 +50,8 @@ function toMarket(raw: any): Market | null {
 }
 
 function relevanceScore(market: Market, query: string): number {
-  const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2 || w === "ai");
+  const STOP = new Set(["about","show","active","market","markets","what","does","think","next","find","search","with","will","the","for","and"]);
+  const words = query.toLowerCase().split(/\W+/).filter((w) => (w.length > 2 || w === "ai") && !STOP.has(w));
   const text = market.question.toLowerCase();
   const hits = words.filter((w) => new RegExp(`\\b${w}\\b`).test(text)).length;
   const relevance = words.length ? hits / words.length : 0;
@@ -90,7 +91,8 @@ export async function searchMarkets(query: string, limit = 5): Promise<Market[]>
     markets = data.map(toMarket).filter((m: Market | null): m is Market => m !== null);
   }
 
-  const queryWords = (clean || query).toLowerCase().split(/\W+/).filter((w) => w.length > 2 || w === "ai");
+  const STOPWORDS = new Set(["about","show","active","market","markets","what","does","think","next","find","search","with","will","the","for","and"]);
+  const queryWords = (clean || query).toLowerCase().split(/\W+/).filter((w) => (w.length > 2 || w === "ai") && !STOPWORDS.has(w));
   const relevant = queryWords.length
     ? markets.filter((m) => queryWords.some((w) => new RegExp(`\\b${w}\\b`).test(m.question.toLowerCase())))
     : markets;

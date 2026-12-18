@@ -65,3 +65,18 @@ body { margin: 0; background: var(--bg); color: var(--text);
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; max-width: 90vw;
   background: #082f49; border: 1px solid var(--accent); padding: .85rem 1.1rem; border-radius: 14px; cursor: pointer; }
 footer { text-align: center; color: var(--muted); font-size: .8rem; padding: .5rem 0 1rem; }
+
+/* Mobile overflow fixes */
+.bubble { max-width: 100%; min-width: 0; overflow-wrap: break-word; }
+.market-card, .order-preview { min-width: 0; }
+.order-preview dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.order-preview dl div { gap: .5rem; min-width: 0; }
+.order-preview dd { text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .app { padding: 0 .65rem; }
+  .bubble { padding: .85rem; }
+  .order-preview dl { grid-template-columns: minmax(0, 1fr); }
+  .outcomes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .composer input { min-width: 0; }
+  .composer button { padding: 0 1.1rem; }
+}

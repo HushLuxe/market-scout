@@ -45,11 +45,28 @@ impl Tool for SearchMarkets {
                 }
             }
         }
-        markets.sort_by(|a, b| {
-            b["volume_24hr"].as_f64().unwrap_or(0.0)
-                .partial_cmp(&a["volume_24hr"].as_f64().unwrap_or(0.0))
-                .unwrap_or(std::cmp::Ordering::Equal)
+        // Smart ranking parity with the frontend:
+        // relevance (whole-word query hits) + log volume + log liquidity.
+        let query = args.query.to_lowercase();
+        let words: Vec<&str> = query
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| w.len() > 2 || *w == "ai")
+            .collect();
+        let score = |m: &serde_json::Value| -> f64 {
+            let question = m["question"].as_str().unwrap_or("").to_lowercase();
+            let hits = words.iter().filter(|w| {
+                question.split(|c: char| !c.is_alphanumeric()).any(|t| t == **w)
+            }).count();
+            let relevance = if words.is_empty() { 0.0 } else { hits as f64 / words.len() as f64 };
+            relevance * 100.0
+                + (m["volume_24hr"].as_f64().unwrap_or(0.0) + 1.0).log10() * 4.0
+                + (m["liquidity"].as_f64().unwrap_or(0.0) + 1.0).log10() * 2.0
+        };
+        markets.retain(|m| {
+            let question = m["question"].as_str().unwrap_or("").to_lowercase();
+            words.iter().any(|w| question.split(|c: char| !c.is_alphanumeric()).any(|t| t == *w))
         });
+        markets.sort_by(|a, b| score(b).partial_cmp(&score(a)).unwrap_or(std::cmp::Ordering::Equal));
         markets.truncate(limit as usize);
 
         Ok(Outcome::data(serde_json::json!({

@@ -50,9 +50,9 @@ function toMarket(raw: any): Market | null {
 }
 
 function relevanceScore(market: Market, query: string): number {
-  const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2 || w === "ai");
   const text = market.question.toLowerCase();
-  const hits = words.filter((w) => text.includes(w)).length;
+  const hits = words.filter((w) => new RegExp(`\\b${w}\\b`).test(text)).length;
   const relevance = words.length ? hits / words.length : 0;
   // Smart ranking: relevance first, then 24h volume and liquidity.
   return relevance * 100 + Math.log10(market.volume24hr + 1) * 4 + Math.log10(market.liquidity + 1) * 2;
@@ -90,9 +90,9 @@ export async function searchMarkets(query: string, limit = 5): Promise<Market[]>
     markets = data.map(toMarket).filter((m: Market | null): m is Market => m !== null);
   }
 
-  const queryWords = (clean || query).toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  const queryWords = (clean || query).toLowerCase().split(/\W+/).filter((w) => w.length > 2 || w === "ai");
   const relevant = queryWords.length
-    ? markets.filter((m) => queryWords.some((w) => m.question.toLowerCase().includes(w)))
+    ? markets.filter((m) => queryWords.some((w) => new RegExp(`\\b${w}\\b`).test(m.question.toLowerCase())))
     : markets;
   const pool = relevant.length >= 3 ? relevant : markets;
 

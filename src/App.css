@@ -80,3 +80,12 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: .5r
   .composer input { min-width: 0; }
   .composer button { padding: 0 1.1rem; }
 }
+
+.aomi-badge { font-size: .68rem; font-weight: 700; color: #082f49; background: var(--accent);
+  padding: .22rem .55rem; border-radius: 999px; vertical-align: middle; margin-left: .35rem; }
+.prob-bar { height: 8px; background: rgba(251,113,133,.35); border-radius: 999px; overflow: hidden; margin-top: .8rem; }
+.prob-yes { height: 100%; background: var(--yes); border-radius: 999px; transition: width .4s ease; }
+.market-card { transition: border-color .2s ease, transform .2s ease; }
+.market-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.typing { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }

@@ -33,6 +33,7 @@ export default function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [aomiStatus, setAomiStatus] = useState("");
   const [wallet, setWallet] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -47,6 +48,7 @@ export default function App() {
     setInput("");
     setMessages((m) => [...m, { role: "user", text: q }]);
     setLoading(true);
+    setAomiStatus("Aomi is searching Polymarket markets…");
     try {
       const markets = await searchMarkets(q, 5);
       setMessages((m) => [
@@ -66,6 +68,7 @@ export default function App() {
       ]);
     } finally {
       setLoading(false);
+      setAomiStatus("");
     }
   }
 
@@ -76,7 +79,7 @@ export default function App() {
       { role: "user", text: `Prepare a $${amount || 25} ${preview.side} position on: ${market.question}` },
       {
         role: "agent",
-        text: "Here's your simulated order. Review it carefully — nothing has been sent or signed.",
+        text: "Aomi simulated this position against live prices. Review it carefully — nothing has been sent or signed. Your wallet signs only if you confirm.",
         preview,
       },
     ]);
@@ -108,7 +111,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">🔭 MarketScout</div>
+        <div className="brand">🔭 MarketScout <span className="aomi-badge">Powered by Aomi</span></div>
         <button className="wallet-btn" onClick={connectWallet}>
           {wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : "Connect wallet"}
         </button>
@@ -150,7 +153,7 @@ export default function App() {
           </div>
         ))}
 
-        {loading && <div className="message agent"><div className="bubble typing">Scouting markets…</div></div>}
+        {loading && <div className="message agent"><div className="bubble typing">{aomiStatus || "Scouting markets…"}</div></div>}
         <div ref={bottomRef} />
       </main>
 
